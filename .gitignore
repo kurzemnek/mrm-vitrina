@@ -1,0 +1,11 @@
+node_modules/
+*.tgz
+*/dist/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.tmp/
+tests/.tmp/
+webasyst/tests/.tmp/
+coverage/

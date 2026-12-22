@@ -1,0 +1,54 @@
+{
+  "name": "mrm-vitrina",
+  "version": "1.0.0",
+  "description": "MRM-Витрина: YML/XML catalog to /llms.txt (<32 KiB) & Schema.org JSON-LD compiler + universal first-party YCLID/ClientID/UTM storefront attribution (InSales, Tilda, CS-Cart, Shop-Script, Bitrix, WooCommerce).",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./yml": "./src/yml.mjs",
+    "./ssrf": "./src/ssrf.mjs",
+    "./jsonld": "./src/jsonld.mjs",
+    "./snippet": "./src/snippet.mjs"
+  },
+  "bin": {
+    "mrm-vitrina": "./bin/mrm-vitrina.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "insales/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {},
+  "homepage": "https://kurzemnek.ru/tools/vitrina",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kurzemnek/mrm-vitrina.git"
+  },
+  "author": "Valery Kurzemnek <v@kurzemnek.ru> (https://kurzemnek.ru)",
+  "license": "MIT",
+  "keywords": [
+    "llms-txt",
+    "mrm",
+    "yml",
+    "yandex-market",
+    "yandex-direct",
+    "yclid",
+    "schema-org",
+    "json-ld",
+    "insales",
+    "webasyst",
+    "shop-script",
+    "bitrix",
+    "woocommerce",
+    "attribution"
+  ]
+}

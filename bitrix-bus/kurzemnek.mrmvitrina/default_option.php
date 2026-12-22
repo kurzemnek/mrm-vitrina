@@ -1,0 +1,26 @@
+<?php
+
+$kurzemnek_mrmvitrina_default_option = array(
+    'enabled' => 'Y',
+    'llms_enabled' => 'Y',
+    'llms_full_enabled' => 'Y',
+    'llms_iblock_ids' => '',
+    'llms_max_items' => '250',
+    'llms_full_max_items' => '5000',
+    'llms_cache_ttl' => '3600',
+    'org_name' => '',
+    'org_description' => '',
+    'org_phone' => '',
+    'org_email' => '',
+    'org_address' => '',
+    'org_logo' => '',
+    'jsonld_enabled' => 'Y',
+    'jsonld_search_url' => '/catalog/?q={search_term_string}',
+    'attr_enabled' => 'Y',
+    'attr_overwrite_props' => 'N',
+    'prop_code_yclid' => 'MRM_YCLID',
+    'prop_code_ym_uid' => 'MRM_YM_UID',
+    'prop_code_first_utm' => 'MRM_FIRST_UTM',
+    'prop_code_last_utm' => 'MRM_LAST_UTM',
+    'prop_code_landing' => 'MRM_LANDING',
+);

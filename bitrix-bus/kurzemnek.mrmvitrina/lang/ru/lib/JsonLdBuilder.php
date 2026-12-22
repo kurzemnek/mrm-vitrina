@@ -1,0 +1,3 @@
+<?php
+
+$MESS["KURZEMNEK_MRMVITRINA_JSONLD_HOME"] = "Главная";
