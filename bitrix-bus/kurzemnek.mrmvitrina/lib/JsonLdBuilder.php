@@ -294,19 +294,23 @@ class JsonLdBuilder
             return null;
         }
 
+        $reqUri = isset($_SERVER["REQUEST_URI"]) ? (string)$_SERVER["REQUEST_URI"] : "";
+        $reqPath = (string)parse_url($reqUri, PHP_URL_PATH);
+        if ($reqPath === "") {
+            return null;
+        }
+
         $elementId = 0;
-        if (!empty($_REQUEST["ELEMENT_ID"]) && ctype_digit((string)$_REQUEST["ELEMENT_ID"])) {
-            $elementId = (int)$_REQUEST["ELEMENT_ID"];
+        if (!empty($_GET["ELEMENT_ID"]) && ctype_digit((string)$_GET["ELEMENT_ID"])) {
+            $elementId = (int)$_GET["ELEMENT_ID"];
         }
 
         $elementCode = "";
         if ($elementId <= 0) {
-            if (!empty($_REQUEST["ELEMENT_CODE"])) {
-                $elementCode = preg_replace("/[^a-zA-Z0-9_-]/", "", (string)$_REQUEST["ELEMENT_CODE"]);
+            if (!empty($_GET["ELEMENT_CODE"])) {
+                $elementCode = preg_replace("/[^a-zA-Z0-9_-]/", "", (string)$_GET["ELEMENT_CODE"]);
             } else {
-                $reqUri = isset($_SERVER["REQUEST_URI"]) ? (string)$_SERVER["REQUEST_URI"] : "";
-                $path = (string)parse_url($reqUri, PHP_URL_PATH);
-                $trimmed = trim($path, "/");
+                $trimmed = trim($reqPath, "/");
                 if ($trimmed !== "" && substr_count($trimmed, "/") >= 1) {
                     $segments = explode("/", $trimmed);
                     $lastSeg = (string)end($segments);
@@ -326,7 +330,9 @@ class JsonLdBuilder
             "IBLOCK_ID" => $iblockIds,
             "ACTIVE" => "Y",
             "ACTIVE_DATE" => "Y",
-            "CHECK_PERMISSIONS" => "N",
+            "CHECK_PERMISSIONS" => "Y",
+            "MIN_PERMISSION" => "R",
+            "PERMISSIONS_BY" => 0,
         );
         if ($elementId > 0) {
             $filter["ID"] = $elementId;
@@ -358,10 +364,18 @@ class JsonLdBuilder
             return null;
         }
 
-        $reqPath = isset($_SERVER["REQUEST_URI"]) ? (string)parse_url((string)$_SERVER["REQUEST_URI"], PHP_URL_PATH) : "";
         $detailUrl = isset($el["~DETAIL_PAGE_URL"]) ? (string)$el["~DETAIL_PAGE_URL"] : (string)$el["DETAIL_PAGE_URL"];
-        if ($elementId <= 0 && $reqPath !== "" && $detailUrl !== "" && rtrim($reqPath, "/") !== rtrim($detailUrl, "/")) {
+        $detailPath = (string)parse_url($detailUrl, PHP_URL_PATH);
+        if ($detailUrl === "" || $detailPath === "" || rtrim($reqPath, "/") !== rtrim($detailPath, "/")) {
             return null;
+        }
+        $detailQuery = (string)parse_url($detailUrl, PHP_URL_QUERY);
+        if ($detailQuery !== "") {
+            $expectedParams = array();
+            parse_str($detailQuery, $expectedParams);
+            if (isset($expectedParams["ELEMENT_ID"]) && (int)$expectedParams["ELEMENT_ID"] !== (int)$el["ID"]) {
+                return null;
+            }
         }
 
         $elId = (int)$el["ID"];
@@ -378,11 +392,27 @@ class JsonLdBuilder
         $sectionUrl = "";
         $secId = (int)$el["IBLOCK_SECTION_ID"];
         if ($secId > 0 && class_exists("\\CIBlockSection")) {
-            $secRes = \CIBlockSection::GetByID($secId);
-            if ($sec = $secRes->GetNext()) {
-                $sectionName = isset($sec["~NAME"]) ? (string)$sec["~NAME"] : (string)$sec["NAME"];
-                $sectionUrl = isset($sec["~SECTION_PAGE_URL"]) ? (string)$sec["~SECTION_PAGE_URL"] : (string)$sec["SECTION_PAGE_URL"];
+            $secRes = \CIBlockSection::GetList(
+                array("ID" => "ASC"),
+                array(
+                    "ID" => $secId,
+                    "IBLOCK_ID" => (int)$el["IBLOCK_ID"],
+                    "ACTIVE" => "Y",
+                    "GLOBAL_ACTIVE" => "Y",
+                    "CHECK_PERMISSIONS" => "Y",
+                    "MIN_PERMISSION" => "R",
+                    "PERMISSIONS_BY" => 0,
+                ),
+                false,
+                array("ID", "NAME", "SECTION_PAGE_URL"),
+                array("nTopCount" => 1)
+            );
+            $sec = $secRes ? $secRes->GetNext() : false;
+            if (!$sec) {
+                return null;
             }
+            $sectionName = isset($sec["~NAME"]) ? (string)$sec["~NAME"] : (string)$sec["NAME"];
+            $sectionUrl = isset($sec["~SECTION_PAGE_URL"]) ? (string)$sec["~SECTION_PAGE_URL"] : (string)$sec["SECTION_PAGE_URL"];
         }
 
         $price = null;

@@ -442,20 +442,17 @@ class LlmsGenerator
     public static function getConfiguredIblockIds()
     {
         $raw = (string)Option::get(self::MODULE_ID, "llms_iblock_ids", "");
-        $ids = array();
+        $candidateIds = array();
         if ($raw !== "") {
             foreach (explode(",", $raw) as $chunk) {
                 $id = (int)trim($chunk);
                 if ($id > 0) {
-                    $ids[$id] = $id;
+                    $candidateIds[$id] = $id;
                 }
             }
         }
-        if (!empty($ids)) {
-            return array_values($ids);
-        }
 
-        if (class_exists("\\Bitrix\\Main\\Loader") && Loader::includeModule("iblock")) {
+        if (empty($candidateIds) && class_exists("\\Bitrix\\Main\\Loader") && Loader::includeModule("iblock")) {
             if (Loader::includeModule("catalog") && class_exists("\\Bitrix\\Catalog\\CatalogIblockTable")) {
                 $res = \Bitrix\Catalog\CatalogIblockTable::getList(array(
                     "select" => array("IBLOCK_ID", "PRODUCT_IBLOCK_ID"),
@@ -463,31 +460,47 @@ class LlmsGenerator
                 while ($row = $res->fetch()) {
                     if ((int)$row["PRODUCT_IBLOCK_ID"] === 0 && (int)$row["IBLOCK_ID"] > 0) {
                         $ibId = (int)$row["IBLOCK_ID"];
-                        $ids[$ibId] = $ibId;
-                    }
-                }
-            }
-
-            if (empty($ids) && class_exists("\\CIBlock")) {
-                $siteId = defined("SITE_ID") ? SITE_ID : false;
-                $filter = array("ACTIVE" => "Y", "CHECK_PERMISSIONS" => "N");
-                if ($siteId && $siteId !== "ru" && strlen((string)$siteId) === 2) {
-                    $filter["SITE_ID"] = $siteId;
-                }
-                $dbIb = \CIBlock::GetList(array("SORT" => "ASC", "ID" => "ASC"), $filter);
-                while ($arIb = $dbIb->Fetch()) {
-                    $ibId = (int)$arIb["ID"];
-                    if ($ibId > 0) {
-                        $ids[$ibId] = $ibId;
-                        if (count($ids) >= 3) {
-                            break;
-                        }
+                        $candidateIds[$ibId] = $ibId;
                     }
                 }
             }
         }
 
-        return array_values($ids);
+        if (empty($candidateIds)) {
+            return array();
+        }
+
+        if (class_exists("\\Bitrix\\Main\\Loader") && Loader::includeModule("iblock") && class_exists("\\CIBlock")) {
+            $publicIds = array();
+            $siteId = defined("SITE_ID") ? SITE_ID : false;
+            $ibFilter = array(
+                "ID" => array_values($candidateIds),
+                "ACTIVE" => "Y",
+                "CHECK_PERMISSIONS" => "Y",
+                "MIN_PERMISSION" => "R",
+                "PERMISSIONS_BY" => 0,
+            );
+            if ($siteId && $siteId !== "ru" && strlen((string)$siteId) === 2) {
+                $ibFilter["SITE_ID"] = $siteId;
+            }
+            $dbIb = \CIBlock::GetList(array("SORT" => "ASC", "ID" => "ASC"), $ibFilter);
+            while ($dbIb && ($arIb = $dbIb->Fetch())) {
+                $ibId = (int)$arIb["ID"];
+                if ($ibId <= 0 || !isset($candidateIds[$ibId])) {
+                    continue;
+                }
+                if (method_exists("\\CIBlock", "GetGroupPermissions")) {
+                    $perms = \CIBlock::GetGroupPermissions($ibId);
+                    if (is_array($perms) && (!isset($perms[2]) || (string)$perms[2] < "R")) {
+                        continue;
+                    }
+                }
+                $publicIds[$ibId] = $ibId;
+            }
+            return array_values($publicIds);
+        }
+
+        return array_values($candidateIds);
     }
 
     public static function collectCatalogData($limit = 250)
@@ -519,21 +532,25 @@ class LlmsGenerator
                     "IBLOCK_ID" => $iblockIds,
                     "ACTIVE" => "Y",
                     "GLOBAL_ACTIVE" => "Y",
-                    "CHECK_PERMISSIONS" => "N",
+                    "CHECK_PERMISSIONS" => "Y",
+                    "MIN_PERMISSION" => "R",
+                    "PERMISSIONS_BY" => 0,
                 ),
                 false,
                 array("ID", "IBLOCK_ID", "NAME", "DESCRIPTION", "SECTION_PAGE_URL"),
-                array("nTopCount" => 100)
+                array("nTopCount" => 2000)
             );
             while ($sec = $secRes->GetNext()) {
                 $secId = (int)$sec["ID"];
                 $sectionMap[$secId] = (string)$sec["NAME"];
-                $result["sections"][] = array(
-                    "id" => $secId,
-                    "name" => isset($sec["~NAME"]) ? $sec["~NAME"] : $sec["NAME"],
-                    "description" => isset($sec["~DESCRIPTION"]) ? $sec["~DESCRIPTION"] : $sec["DESCRIPTION"],
-                    "url" => isset($sec["~SECTION_PAGE_URL"]) ? $sec["~SECTION_PAGE_URL"] : $sec["SECTION_PAGE_URL"],
-                );
+                if (count($result["sections"]) < 100) {
+                    $result["sections"][] = array(
+                        "id" => $secId,
+                        "name" => isset($sec["~NAME"]) ? $sec["~NAME"] : $sec["NAME"],
+                        "description" => isset($sec["~DESCRIPTION"]) ? $sec["~DESCRIPTION"] : $sec["DESCRIPTION"],
+                        "url" => isset($sec["~SECTION_PAGE_URL"]) ? $sec["~SECTION_PAGE_URL"] : $sec["SECTION_PAGE_URL"],
+                    );
+                }
             }
         }
 
@@ -548,7 +565,9 @@ class LlmsGenerator
                 "IBLOCK_ID" => $iblockIds,
                 "ACTIVE" => "Y",
                 "ACTIVE_DATE" => "Y",
-                "CHECK_PERMISSIONS" => "N",
+                "CHECK_PERMISSIONS" => "Y",
+                "MIN_PERMISSION" => "R",
+                "PERMISSIONS_BY" => 0,
             ),
             false,
             array("nTopCount" => max(1, (int)$limit)),
@@ -570,6 +589,12 @@ class LlmsGenerator
                 continue;
             }
             $secId = (int)$el["IBLOCK_SECTION_ID"];
+            if ($secId > 0 && !empty($sectionMap) && !isset($sectionMap[$secId])) {
+                continue;
+            }
+            if ($secId > 0 && empty($sectionMap) && class_exists("\\CIBlockSection")) {
+                continue;
+            }
             $rawPreview = isset($el["~PREVIEW_TEXT"]) ? $el["~PREVIEW_TEXT"] : $el["PREVIEW_TEXT"];
             $rawDetail = isset($el["~DETAIL_TEXT"]) ? $el["~DETAIL_TEXT"] : $el["DETAIL_TEXT"];
 

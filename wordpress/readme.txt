@@ -1,8 +1,8 @@
-=== MRM Vitrina — llms.txt, Product Schema & YCLID Attribution ===
+=== MRM Vitrina ===
 Contributors: kurzemnek
 Tags: llms-txt, woocommerce, schema, utm, seo
 Requires at least: 6.0
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later

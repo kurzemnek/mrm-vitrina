@@ -303,7 +303,7 @@ class shopProductsCollection
 $pluginConfig = include $pluginRoot . '/lib/config/plugin.php';
 assertSame('MRM-Витрина (llms.txt, Schema.org и склейка YCLID/UTM)', $pluginConfig['name'], 'plugin.php name matches spec');
 assertSame('1.0.0', $pluginConfig['version'], 'plugin.php version is 1.0.0');
-assertSame('kurzemnek', $pluginConfig['vendor'], 'plugin.php vendor is kurzemnek');
+assertSame('1343942', $pluginConfig['vendor'], 'plugin.php vendor is official numeric Webasyst ID 1343942');
 assertTrue(!empty($pluginConfig['shop_settings']) && !empty($pluginConfig['frontend']), 'plugin.php enables shop_settings and frontend');
 assertSame('frontendHead', $pluginConfig['handlers']['frontend_head'], 'handler frontend_head registered');
 assertSame('orderActionCreate', $pluginConfig['handlers']['order_action.create'], 'handler order_action.create registered');

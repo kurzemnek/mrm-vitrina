@@ -28,7 +28,7 @@ $availableIblocks = array();
 if ($hasIblock && class_exists("\\CIBlock")) {
     $dbIb = \CIBlock::GetList(
         array("IBLOCK_TYPE_ID" => "ASC", "SORT" => "ASC", "ID" => "ASC"),
-        array("ACTIVE" => "Y", "CHECK_PERMISSIONS" => "N")
+        array("ACTIVE" => "Y", "CHECK_PERMISSIONS" => "Y", "MIN_PERMISSION" => "R")
     );
     while ($arIb = $dbIb->Fetch()) {
         $ibId = (int)$arIb["ID"];

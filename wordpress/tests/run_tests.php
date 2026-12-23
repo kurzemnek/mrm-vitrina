@@ -1019,10 +1019,10 @@ namespace {
 
 	kzmrm_assert(
 		false !== strpos( $readme_txt, 'Requires at least: 6.0' )
-			&& false !== strpos( $readme_txt, 'Tested up to: 6.8' )
+			&& false !== strpos( $readme_txt, 'Tested up to: 7.2' )
 			&& false !== strpos( $readme_txt, 'Requires PHP: 7.4' )
 			&& false !== strpos( $readme_txt, 'Stable tag: 1.0.0' ),
-		'30. readme.txt declares required WordPress.org version headers (WP 6.0..6.8, PHP 7.4, Stable tag 1.0.0)'
+		'30. readme.txt declares required WordPress.org version headers (WP 6.0..7.2, PHP 7.4, Stable tag 1.0.0)'
 	);
 
 	echo "\n------------------------------------------------------------\n";
