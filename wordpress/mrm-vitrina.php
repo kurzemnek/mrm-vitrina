@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       MRM Vitrina
  * Plugin URI:        https://kurzemnek.ru/tools/vitrina
- * Description:       Динамический /llms.txt (< 32 KiB MRM v2.0) и /llms-full.txt, связанная разметка Schema.org @graph JSON-LD и сквозная атрибуция кликов (yclid, ysclid, vkclid, _ym_uid, UTM) для WordPress и WooCommerce без внешних запросов (152-ФЗ).
- * Version:           1.0.0
+ * Description:       Сквозная атрибуция кликов (yclid, ysclid, vkclid, gclid, _ym_uid, UTM) для WooCommerce HPOS и форм без внешних запросов (152-ФЗ), связанная разметка Schema.org @graph JSON-LD и динамический /llms.txt (до 32 KiB MRM v2.0).
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Valery Kurzemnek
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KZMRM_VERSION', '1.0.0' );
+define( 'KZMRM_VERSION', '1.0.1' );
 define( 'KZMRM_PLUGIN_FILE', __FILE__ );
 define( 'KZMRM_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KZMRM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

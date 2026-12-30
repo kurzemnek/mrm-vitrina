@@ -1013,16 +1013,21 @@ namespace {
 	);
 
 	kzmrm_assert(
-		$short_desc_len > 20 && $short_desc_len <= 150,
-		"29. readme.txt short description is <= 150 characters (actual: {$short_desc_len} chars)"
+		$short_desc_len > 20 && $short_desc_len <= 150 && strip_tags( $short_desc ) === $short_desc && false === strpos( $short_desc, '<' ),
+		"29. readme.txt short description is <= 150 characters and HTML-strip safe (actual: {$short_desc_len} chars)"
 	);
 
 	kzmrm_assert(
 		false !== strpos( $readme_txt, 'Requires at least: 6.0' )
 			&& false !== strpos( $readme_txt, 'Tested up to: 7.2' )
 			&& false !== strpos( $readme_txt, 'Requires PHP: 7.4' )
-			&& false !== strpos( $readme_txt, 'Stable tag: 1.0.0' ),
-		'30. readme.txt declares required WordPress.org version headers (WP 6.0..7.2, PHP 7.4, Stable tag 1.0.0)'
+			&& false !== strpos( $readme_txt, 'Stable tag: 1.0.1' ),
+		'30. readme.txt declares required WordPress.org version headers (WP 6.0..7.2, PHP 7.4, Stable tag 1.0.1)'
+	);
+
+	kzmrm_assert(
+		false === strpos( $readme_txt, '<' ),
+		'31. readme.txt contains zero unescaped < characters that could trigger WordPress.org strip_tags truncation'
 	);
 
 	echo "\n------------------------------------------------------------\n";
